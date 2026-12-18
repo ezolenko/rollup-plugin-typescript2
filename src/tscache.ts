@@ -260,6 +260,10 @@ export class TsCache
 	/** @returns true if node, any of its imports, or any ambient types changed */
 	private isDirty(id: string, checkImports: boolean): boolean
 	{
+		// Ambient types can affect a file before its dependencies have been recorded.
+		if (checkImports && this.ambientTypesDirty)
+			return true;
+
 		const label = this.dependencyTree.node(id) as INodeLabel;
 
 		if (!label)
@@ -267,9 +271,6 @@ export class TsCache
 
 		if (!checkImports || label.dirty)
 			return label.dirty;
-
-		if (this.ambientTypesDirty)
-			return true;
 
 		const dependencies = alg.dijkstra(this.dependencyTree, id);
 
